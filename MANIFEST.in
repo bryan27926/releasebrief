@@ -1,0 +1,2 @@
+include README.md EXAMPLE.md CHANGELOG.md CONTRIBUTING.md LICENSE report.html
+recursive-include tests test_*.py

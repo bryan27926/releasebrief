@@ -1,0 +1,61 @@
+name: ReleaseBrief
+description: Turn Git history into an auditable release review board or draft notes
+author: ReleaseBrief contributors
+
+inputs:
+  since:
+    description: Tag, branch, or commit that marks the last release
+    required: false
+    default: ""
+  path:
+    description: Only include commits touching this path (monorepos)
+    required: false
+    default: ""
+  lang:
+    description: Report language (en, es, or pt)
+    required: false
+    default: en
+  format:
+    description: Output format (markdown, html, or json)
+    required: false
+    default: markdown
+  output:
+    description: File to write the draft to
+    required: false
+    default: release-notes.md
+  grok:
+    description: Ask Grok to classify unclassified changes (needs XAI_API_KEY in env)
+    required: false
+    default: "false"
+
+outputs:
+  output:
+    description: Path of the generated draft
+    value: ${{ steps.releasebrief.outputs.output }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v6
+      with:
+        python-version: "3.12"
+    - id: releasebrief
+      shell: bash
+      env:
+        INPUT_SINCE: ${{ inputs.since }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_LANG: ${{ inputs.lang }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+        INPUT_GROK: ${{ inputs.grok }}
+      run: |
+        args=(--repo "$GITHUB_WORKSPACE" --lang "$INPUT_LANG" --format "$INPUT_FORMAT" --output "$INPUT_OUTPUT")
+        if [ -n "$INPUT_SINCE" ]; then args+=(--since "$INPUT_SINCE"); fi
+        if [ -n "$INPUT_PATH" ]; then args+=(--path "$INPUT_PATH"); fi
+        if [ "$INPUT_GROK" = "true" ]; then args+=(--grok); fi
+        python "$GITHUB_ACTION_PATH/releasebrief.py" "${args[@]}"
+        echo "output=$INPUT_OUTPUT" >> "$GITHUB_OUTPUT"
+
+branding:
+  icon: file-text
+  color: green

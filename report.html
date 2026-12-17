@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ReleaseBrief</title>
+<style>
+  :root {
+    --ink:#212830;
+    --muted:#52616f;
+    --quiet:#657583;
+    --line:#dce3e7;
+    --paper:#fff;
+    --canvas:#f2f5f5;
+    --accent:#087760;
+    --accent-ink:#085e4e;
+    --deep:#173633;
+    --light:#e3f5ed;
+    --amber:#865819;
+  }
+  * {
+    box-sizing:border-box;
+  }
+  body {
+    margin:0;
+    font:15px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:var(--ink);
+    background:var(--canvas);
+  }
+  button {
+    font:inherit;
+    cursor:pointer;
+  }
+  button:disabled {
+    cursor:default;
+  }
+  button:focus-visible,summary:focus-visible {
+    outline:3px solid #287a91;
+    outline-offset:3px;
+  }
+  main,.header-inner {
+    width:min(1120px,calc(100% - 56px));
+    margin:auto;
+  }
+  header {
+    height:68px;
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+  }
+  .header-inner {
+    height:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+  }
+  .brand {
+    display:flex;
+    align-items:center;
+    gap:11px;
+    font-weight:750;
+    font-size:18px;
+    letter-spacing:-.035em;
+  }
+  .mark {
+    display:grid;
+    place-items:center;
+    color:#ecfffa;
+    background:var(--deep);
+    width:32px;
+    height:32px;
+    border-radius:8px;
+  }
+  .mark svg {
+    width:21px;
+    height:21px;
+  }
+  .environment {
+    color:var(--muted);
+    font-size:13px;
+    display:flex;
+    gap:8px;
+    align-items:center;
+    white-space:nowrap;
+  }
+  .environment::before {
+    content:"";
+    width:7px;
+    height:7px;
+    border-radius:50%;
+    background:#61a08d;
+  }
+  .environment.example::before {
+    background:#9e793e;
+  }
+  .hero {
+    margin:32px 0 24px;
+    background:var(--deep);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:24px;
+    padding:34px 38px;
+    border-radius:16px;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:radial-gradient(ellipse at 92% 15%,#6ebda32a,transparent 55%);
+  }
+  .hero>* {
+    position:relative;
+    z-index:1;
+  }
+  h1,h2,p {
+    margin:0;
+  }
+  .hero h1 {
+    font-size:clamp(32px,5vw,52px);
+    line-height:1.03;
+    letter-spacing:-.056em;
+    font-weight:720;
+    margin-bottom:10px;
+  }
+  .hero p {
+    color:#d0e3df;
+    max-width:50ch;
+  }
+  .hero-stats {
+    min-width:162px;
+    width:25%;
+    max-width:205px;
+    padding-left:22px;
+    border-left:1px solid #ffffff38;
+  }
+  .hero-stats strong {
+    font-size:29px;
+    font-weight:700;
+    letter-spacing:-.05em;
+  }
+  .hero-stats span {
+    display:block;
+    font-size:13px;
+    color:#d0e3df;
+  }
+  .meter {
+    height:5px;
+    background:#ffffff32;
+    border-radius:5px;
+    margin-top:12px;
+    overflow:hidden;
+  }
+  .meter i {
+    display:block;
+    width:0;
+    height:100%;
+    background:#74dbb2;
+    border-radius:5px;
+    transition:width .18s ease;
+  }
+  .workspace {
+    display:grid;
+    grid-template-columns:255px minmax(0,1fr);
+    gap:22px;
+    align-items:start;
+    margin-bottom:44px;
+  }
+  .sidebar,.feed {
+    min-width:0;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+  }
+  .sidebar {
+    padding:16px;
+  }
+  .sidebar h2 {
+    font-size:13px;
+    padding:4px 8px 9px;
+    color:var(--muted);
+    font-weight:650;
+  }
+  .filters {
+    display:grid;
+    gap:2px;
+  }
+  .filter {
+    width:100%;
+    padding:8px 10px;
+    border:0;
+    background:transparent;
+    border-radius:8px;
+    text-align:left;
+    color:var(--muted);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+  }
+  .filter:hover {
+    background:#f3f6f7;
+  }
+  .filter[aria-pressed="true"] {
+    color:var(--accent-ink);
+    background:var(--light);
+    font-weight:650;
+  }
+  .filter-count {
+    font-size:12px;
+    font-variant-numeric:tabular-nums;
+  }
+  .sidebar-footer {
+    margin:14px 0 0;
+    border-top:1px solid var(--line);
+    padding-top:13px;
+  }
+  .export {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    border:1px solid transparent;
+    background:var(--accent);
+    color:#fff;
+    border-radius:8px;
+    padding:9px;
+    font-size:13px;
+    font-weight:650;
+  }
+  .export:hover {
+    background:var(--accent-ink);
+  }
+  .export:disabled {
+    background:#edf1f1;
+    color:#5b6b6d;
+  }
+  .sidebar-footer p {
+    font-size:12px;
+    color:var(--quiet);
+    padding:7px 2px 0;
+  }
+  .feed {
+    padding:20px 22px;
+  }
+  .feed-head {
+    display:flex;
+    justify-content:space-between;
+    gap:10px;
+    align-items:center;
+    margin-bottom:14px;
+  }
+  .feed-head h2 {
+    font-size:19px;
+    letter-spacing:-.028em;
+  }
+  .feed-head p {
+    font-size:13px;
+    color:var(--quiet);
+    text-align:right;
+  }
+  .items {
+    display:grid;
+    gap:9px;
+  }
+  .item {
+    border:1px solid var(--line);
+    border-radius:10px;
+    overflow:hidden;
+  }
+  .item[data-approved="true"] {
+    border-color:#aad6c7;
+  }
+  .item-main {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    padding:12px 12px 12px 14px;
+  }
+  .item-title {
+    font-size:15px;
+    line-height:1.4;
+    font-weight:650;
+    overflow-wrap:anywhere;
+  }
+  .meta {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:5px;
+    color:var(--quiet);
+    font-size:12px;
+  }
+  .pill {
+    padding:1px 6px;
+    border-radius:5px;
+    background:#eff3f6;
+    color:#455967;
+  }
+  .pill.breaking {
+    background:#fff2dc;
+    color:var(--amber);
+  }
+  .approve {
+    border:1px solid var(--line);
+    background:#fff;
+    border-radius:7px;
+    color:#435361;
+    padding:5px 9px;
+    white-space:nowrap;
+    font-size:12px;
+  }
+  .approve:hover {
+    border-color:#63a694;
+    color:var(--accent-ink);
+  }
+  .approve[aria-pressed="true"] {
+    background:var(--light);
+    border-color:#aad6c7;
+    color:var(--accent-ink);
+  }
+  details {
+    padding:0 14px 8px;
+    color:var(--muted);
+    font-size:12px;
+  }
+  summary {
+    cursor:pointer;
+    width:max-content;
+    max-width:100%;
+    color:var(--accent-ink);
+  }
+  details p,details ul {
+    margin:7px 0 5px;
+    overflow-wrap:anywhere;
+  }
+  .sha,.source {
+    font:12px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;
+  }
+  .source {
+    padding:6px 9px;
+    background:#f4f6f7;
+    border-radius:6px;
+  }
+  .highlights {
+    margin-top:20px;
+    padding-top:15px;
+    border-top:1px solid var(--line);
+    font-size:14px;
+  }
+  .highlights h2 {
+    font-size:16px;
+  }
+  .highlights ul {
+    padding-left:20px;
+  }
+  .highlights code {
+    color:var(--accent-ink);
+  }
+  .source-jump {
+    border:0;
+    padding:0 3px;
+    background:transparent;
+    color:var(--accent-ink);
+    text-decoration:underline;
+  }
+  .empty {
+    padding:36px 12px;
+    text-align:center;
+    color:var(--muted);
+  }
+  @media(max-width:700px) {
+    main,.header-inner {
+      width:calc(100% - 28px);
+    }
+    header {
+      height:57px;
+    }
+    .hero {
+      margin:16px 0;
+      padding:25px 21px;
+      align-items:flex-start;
+      flex-direction:column;
+      gap:18px;
+    }
+    .hero-stats {
+      width:100%;
+      max-width:none;
+      padding:0;
+      border:0;
+    }
+    .hero-stats strong,.hero-stats span {
+      display:inline;
+    }
+    .hero-stats span {
+      margin-left:8px;
+    }
+    .meter {
+      margin-top:6px;
+    }
+    .workspace {
+      grid-template-columns:1fr;
+      gap:12px;
+    }
+    .sidebar {
+      padding:13px;
+    }
+    .filters {
+      display:flex;
+      flex-wrap:wrap;
+      gap:3px;
+    }
+    .filter {
+      width:auto;
+      padding:5px 8px;
+      gap:7px;
+      font-size:13px;
+    }
+    .sidebar-footer {
+      margin-top:10px;
+    }
+    .feed {
+      padding:15px 12px;
+    }
+    .item-main {
+      gap:7px;
+      padding:10px;
+    }
+    .item-title {
+      font-size:14px;
+    }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .meter i {
+      transition:none;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19V5h10l4 4v10H5Z"/><path d="M14 5v5h5M8.5 12h7M8.5 15.5H14"/></svg></span>ReleaseBrief</div>
+    <div id="environment" class="environment"></div>
+  </div>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div><h1 id="title"></h1><p id="description"></p></div>
+    <div class="hero-stats"><strong id="approved-count">0</strong><span id="approved-label"></span><div class="meter" aria-hidden="true"><i id="progress"></i></div><p id="suggested-version" hidden></p></div>
+  </section>
+  <div class="workspace">
+    <aside class="sidebar">
+      <h2 id="categories"></h2><div class="filters" id="filters"></div>
+      <div class="sidebar-footer"><button class="export" id="export" type="button" disabled></button><p id="status" aria-live="polite"></p></div>
+    </aside>
+    <section class="feed" aria-labelledby="feed-title">
+      <div class="feed-head"><h2 id="feed-title"></h2><p id="result-count" aria-live="polite"></p></div>
+      <div class="items" id="items"></div>
+      <section class="highlights" id="highlights" hidden></section>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="release-data">__RELEASEBRIEF_DATA__</script>
+<script>
+"use strict";
+const words = {
+  en: {
+    title:"Release review", description:"Check the commits behind each change and download the notes you approve.",
+    demo:"Fictional demo data", local:"Local Git history", categories:"Filter changes", all:"All changes",
+    release:"Release changes", features:"Features", fixes:"Fixes", performance:"Performance", docs:"Documentation",
+    dependencies:"Dependency and CI updates", maintenance:"Maintenance", review:"Needs review", breakingGroup:"Breaking changes",
+    breaking:"Breaking", approve:"Approve", approved:"Approved", progress:"changes approved", download:"Download Markdown",
+    hint:"Includes approved changes only.", downloaded:"Markdown download started.", empty:"No changes match this filter.",
+    one:"change", many:"changes", evidence:"Commit evidence", source:"Original subject", notes:"Release notes",
+    highlights:"Suggested Grok highlights", grokGroup:"Group suggested by Grok",
+    suggestedVersion:"Suggested next version", highlightHelp:"Open a cited commit to check each suggestion. The export contains the changes you approve."
+  },
+  es: {
+    title:"Revisión de la versión", description:"Consulta el commit detrás de cada cambio y descarga las notas que apruebes.",
+    demo:"Datos ficticios de ejemplo", local:"Historial local de Git", categories:"Filtrar cambios", all:"Todos los cambios",
+    release:"Cambios de la versión", features:"Novedades", fixes:"Correcciones", performance:"Rendimiento", docs:"Documentación",
+    dependencies:"Dependencias y CI", maintenance:"Mantenimiento", review:"Por revisar", breakingGroup:"Cambios incompatibles",
+    breaking:"Incompatible", approve:"Aprobar", approved:"Aprobado", progress:"cambios aprobados", download:"Descargar Markdown",
+    hint:"Incluye solo los cambios aprobados.", downloaded:"Se inició la descarga del archivo Markdown.", empty:"No hay cambios para este filtro.",
+    one:"cambio", many:"cambios", evidence:"Evidencia del commit", source:"Mensaje original", notes:"Notas de la versión",
+    highlights:"Resumen sugerido por Grok", grokGroup:"Grupo sugerido por Grok",
+    suggestedVersion:"Próxima versión sugerida", highlightHelp:"Abre los commits citados para comprobar cada sugerencia. La descarga contiene los cambios que apruebes."
+  },
+  pt: {
+    title:"Revisão da versão", description:"Confira o commit por trás de cada mudança e baixe as notas que você aprovar.",
+    demo:"Dados fictícios de exemplo", local:"Histórico local do Git", categories:"Filtrar mudanças", all:"Todas as mudanças",
+    release:"Mudanças da versão", features:"Novidades", fixes:"Correções", performance:"Desempenho", docs:"Documentação",
+    dependencies:"Dependências e CI", maintenance:"Manutenção", review:"Para revisar", breakingGroup:"Mudanças incompatíveis",
+    breaking:"Incompatível", approve:"Aprovar", approved:"Aprovado", progress:"mudanças aprovadas", download:"Baixar Markdown",
+    hint:"Inclui apenas as mudanças aprovadas.", downloaded:"O download do Markdown começou.", empty:"Nenhuma mudança corresponde a este filtro.",
+    one:"mudança", many:"mudanças", evidence:"Evidência do commit", source:"Mensagem original", notes:"Notas da versão",
+    highlights:"Resumo sugerido pelo Grok", grokGroup:"Grupo sugerido pelo Grok",
+    suggestedVersion:"Próxima versão sugerida", highlightHelp:"Abra os commits citados para conferir cada sugestão. A exportação contém as mudanças que você aprovar."
+  }
+};
+const get = (id) => document.getElementById(id);
+function make(tag, content, className) {
+  const node = document.createElement(tag);
+  if (content !== undefined) node.textContent = content;
+  if (className) node.className = className;
+  return node;
+}
+let data;
+try {
+  data = JSON.parse(get("release-data").textContent);
+} catch {
+  data = {lang:"en", demo:false, commits:[], highlights:null};
+}
+const t = words[data.lang] || words.en;
+const rows = data.commits;
+const groups = ["features", "fixes", "performance", "docs", "dependencies", "maintenance", "review"];
+const reviewed = new Set();
+const isReleaseChange = (item) => item.breaking || item.group !== "dependencies";
+const hasDependencyNoise = rows.some((item) => !isReleaseChange(item));
+let filter = hasDependencyNoise && rows.some(isReleaseChange) ? "release" : "all";
+document.documentElement.lang = words[data.lang] ? data.lang : "en";
+document.title = `${t.title} · ReleaseBrief`;
+for (const id of ["title", "description", "categories"]) get(id).textContent = t[id];
+get("environment").textContent = data.demo ? t.demo : t.local;
+if (data.demo) get("environment").classList.add("example");
+get("approved-label").textContent = t.progress;
+if (data.suggestedVersion) {
+  const versionLine = get("suggested-version");
+  versionLine.textContent = `${t.suggestedVersion}: v${data.suggestedVersion}`;
+  versionLine.hidden = false;
+}
+get("export").textContent = t.download;
+get("status").textContent = t.hint;
+
+function matches(item, key) {
+  if (key === "all") return true;
+  if (key === "release") return isReleaseChange(item);
+  if (key === "breakingGroup") return item.breaking;
+  return item.group === key;
+}
+const buttons = new Map();
+for (const key of ["all", ...(hasDependencyNoise ? ["release"] : []), "breakingGroup", ...groups]) {
+  const count = rows.filter((item) => matches(item, key)).length;
+  if (!count && key !== "all") continue;
+  const button = make("button", undefined, "filter");
+  button.type = "button";
+  button.append(make("span", t[key]), make("span", count, "filter-count"));
+  button.addEventListener("click", () => {
+    filter = key;
+    renderItems();
+  });
+  get("filters").append(button);
+  buttons.set(key, button);
+}
+
+function progress() {
+  get("approved-count").textContent = `${reviewed.size} / ${rows.length}`;
+  get("progress").style.width = `${rows.length ? reviewed.size * 100 / rows.length : 0}%`;
+  get("export").disabled = reviewed.size === 0;
+}
+
+function itemView(item) {
+  const box = make("article", undefined, "item");
+  box.id = `commit-${item.id}`;
+  const main = make("div", undefined, "item-main");
+  const copy = make("div");
+  const meta = make("div", undefined, "meta");
+  meta.append(make("span", t[item.group] || t.review, "pill"));
+  if (item.breaking) meta.append(make("span", t.breaking, "pill breaking"));
+  if (item.grokGroup) meta.append(make("span", t.grokGroup, "pill"));
+  meta.append(make("code", item.id.slice(0, 8), "sha"));
+  copy.append(make("div", item.title, "item-title"), meta);
+  const approval = make("button", undefined, "approve");
+  approval.type = "button";
+  const update = () => {
+    const isApproved = reviewed.has(item.id);
+    box.dataset.approved = isApproved;
+    approval.textContent = isApproved ? `✓ ${t.approved}` : t.approve;
+    approval.setAttribute("aria-pressed", String(isApproved));
+    approval.setAttribute("aria-label", `${t.approve}: ${item.title}`);
+  };
+  approval.addEventListener("click", () => {
+    if (reviewed.has(item.id)) reviewed.delete(item.id);
+    else reviewed.add(item.id);
+    update();
+    progress();
+    get("status").textContent = t.hint;
+  });
+  update();
+  main.append(copy, approval);
+  const details = make("details");
+  details.append(make("summary", t.evidence), make("p", `${t.source}:`), make("p", item.subject, "source"), make("code", item.id, "sha"));
+  box.append(main, details);
+  return box;
+}
+
+function renderItems() {
+  for (const [key, button] of buttons) button.setAttribute("aria-pressed", String(key === filter));
+  const visible = rows.filter((item) => matches(item, filter));
+  get("feed-title").textContent = t[filter];
+  get("result-count").textContent = `${visible.length} ${visible.length === 1 ? t.one : t.many}`;
+  get("items").replaceChildren(...(visible.length ? visible.map(itemView) : [make("p", t.empty, "empty")]));
+}
+
+if (data.highlights && data.highlights.length) {
+  const highlights = get("highlights");
+  highlights.hidden = false;
+  highlights.append(make("h2", t.highlights), make("p", t.highlightHelp));
+  const list = make("ul");
+  for (const highlight of data.highlights) {
+    const line = make("li", `${highlight.text} `);
+    for (const source of highlight.sources) {
+      const button = make("button", source.slice(0, 8), "source-jump");
+      button.type = "button";
+      button.setAttribute("aria-label", `${t.evidence} ${source.slice(0, 8)}`);
+      button.addEventListener("click", () => {
+        filter = "all";
+        renderItems();
+        const details = get(`commit-${source}`)?.querySelector("details");
+        if (details) {
+          details.open = true;
+          details.querySelector("summary").focus();
+        }
+      });
+      line.append(button);
+    }
+    list.append(line);
+  }
+  highlights.append(list);
+}
+
+const markdown = (value) => value.replace(/[\\`*_{}\[\]()<>#+.!|~&]/g, "\\$&").replace(/[\r\n]+/g, " ");
+get("export").addEventListener("click", () => {
+  if (!reviewed.size) return;
+  const lines = [`# ${t.notes}`, ""];
+  if (data.demo) lines.push(`> ${t.demo}`, "");
+  for (const group of groups) {
+    const selected = rows.filter((item) => item.group === group && reviewed.has(item.id));
+    if (!selected.length) continue;
+    lines.push(`## ${t[group]}`, "");
+    for (const item of selected) {
+      const notice = item.breaking ? `**${t.breaking}** · ` : "";
+      const attribution = item.grokGroup ? ` · ${t.grokGroup}` : "";
+      lines.push(`- ${notice}${markdown(item.title)} (\`${item.id}\`${attribution})`);
+    }
+    lines.push("");
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n")], {type:"text/markdown;charset=utf-8"}));
+  const link = make("a");
+  link.href = url;
+  link.download = "release-notes.md";
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  get("status").textContent = t.downloaded;
+});
+
+renderItems();
+progress();
+</script>
+</body>
+</html>
