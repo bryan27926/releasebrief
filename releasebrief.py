@@ -271,6 +271,8 @@ def render_html(commits: list[Commit], lang: str, demo: bool, highlights: list[H
              "group": commit.group, "breaking": commit.breaking, "grokGroup": commit.grok_group}
             for commit in commits
         ],
+        "currentVersion": current_version,
+        "suggestedVersion": suggest_version(current_version, commits),
         "highlights": None if highlights is None else [
             {"text": highlight.text, "sources": highlight.sources} for highlight in highlights
         ],
