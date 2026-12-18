@@ -78,7 +78,7 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: bryan27926/releasebrief@v3
+      - uses: bryan27926/releasebrief@main
         with:
           since: v1.0.0
           format: markdown
@@ -111,7 +111,7 @@ This mode asks Grok to classify only changes the offline rules leave in **Needs 
 
 The request sends only commit subjects, IDs, classifications, and breaking-change flags from the selected history. Check the subjects for sensitive information before opting in. ReleaseBrief determines breaking-change flags from Git history.
 
-The default model is `grok-4.7`. With valid credentials, run the command above to confirm that the model is available to your account. If the API reports that it is unavailable, set `XAI_MODEL` in your shell to a model your Grok account can access and rerun the command. Verification used simulated API responses because live credentials were unavailable.
+The default model is `grok-4.7`. With valid credentials, run the command above to confirm that the model is available to your account. If the API reports that it is unavailable, set `XAI_MODEL` in your shell to a model your Grok account can access and rerun the command. Automated tests use simulated API responses so CI needs no credentials. A live run with Grok 4.7 was also completed and is documented under "Public repository pilot" below: it reclassified 7 of the 8 commits the offline rules left unclassified.
 
 ## Public repository pilot
 
